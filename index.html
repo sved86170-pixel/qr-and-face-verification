@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Dash - Smart Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Analytics Control Center</h1>
+            <p>Enterprise Administration Gateway</p>
+        </header>
+
+        <div class="actions">
+            <a href="/scan" class="btn btn-secondary">📷 Open Public Scanner</a>
+            <a href="/register" class="btn btn-primary">+ Enroll Student</a>
+            <a href="/students" class="btn btn-link" style="border: 1px solid #3498db; color: #3498db;">View Directory</a>
+            <a href="/attendance" class="btn btn-link" style="border: 1px solid #2ecc71; color: #2ecc71;">View Raw Logs</a>
+            <a href="/download-report" class="btn btn-primary" style="background: #9b59b6;">📥 Export CSV Report</a>
+            <a href="/logout" class="btn btn-danger">Lock Session</a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Total Registered</p>
+                <h3>{{ stats.total_students }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Today's Scans</p>
+                <h3>{{ stats.today_scans }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Lifetime Logins</p>
+                <h3>{{ stats.total_scans }}</h3>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: 2fr 1fr; margin-bottom:0;">
+            <!-- Analytics Chart -->
+            <div class="glass-container" style="max-width: 100%; padding: 20px;">
+                <h3 style="margin-bottom: 20px;">Weekly Check-In Volume</h3>
+                <canvas id="attendanceChart" height="120"></canvas>
+            </div>
+
+            <!-- Behavior AI Table -->
+            <div class="glass-container" style="max-width: 100%; padding: 20px;">
+                <h3 style="margin-bottom: 20px; color: #e74c3c;">⚠️ High Risk Radar</h3>
+                <p style="font-size: 0.8rem; margin-top:-10px;">Students with &lt; 2 recorded scans</p>
+                
+                <table class="data-table" style="margin-top:15px; font-size:0.8rem;">
+                    <thead><tr><th>Roll</th><th>Name</th><th>Sec</th></tr></thead>
+                    <tbody>
+                        {% for student in high_risk %}
+                        <tr>
+                            <td>{{ student[0] }}</td>
+                            <td>{{ student[1][:10] }}...</td>
+                            <td>{{ student[2] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" style="text-align:center; color:#2ecc71;">All students have healthy attendance!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+        
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(52, 152, 219, 0.6)');
+        gradient.addColorStop(1, 'rgba(52, 152, 219, 0.0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ labels|tojson }},
+                datasets: [{
+                    label: 'Successful Scans',
+                    data: {{ data|tojson }},
+                    borderColor: '#3498db',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#3498db',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc', stepSize: 1 } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

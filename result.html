@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container text-center" style="margin-top: 5rem;">
+        <div class="card" style="max-width: 400px; margin: 0 auto;">
+            {% if "✅" in msg %}
+                <h2 style="color: #27ae60;">Success!</h2>
+                <div class="alert alert-success">{{ msg }}</div>
+                <p>Your attendance has been recorded successfully.</p>
+            {% else %}
+                <h2 style="color: #c0392b;">Verification Failed</h2>
+                <div class="alert alert-danger">{{ msg }}</div>
+                <p>Please try scanning again or contact support.</p>
+            {% endif %}
+            
+            <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

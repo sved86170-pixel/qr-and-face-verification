@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student - Administrator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="center-content">
+    <div class="glass-container">
+        <h2 class="text-center">Student Registration API</h2>
+        <form action="/register" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" class="glass-input" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Roll Number (Unique ID)</label>
+                <input type="text" name="roll" class="glass-input" required placeholder="BS101">
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex:1;">
+                    <label>Section</label>
+                    <select name="section" class="glass-input" style="background: rgba(0,0,0,0.5);">
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Department / Subject</label>
+                    <input type="text" name="subject" class="glass-input" placeholder="Computer Science">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Front-Facing Image (For Reference Geometry)</label>
+                <input type="file" name="image" class="glass-input" accept="image/*" required style="padding: 9px; cursor: pointer;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Enroll & Generate Identity</button>
+        </form>
+        <div class="text-center" style="margin-top:20px;">
+            <a href="/" class="btn-link">Cancel</a>
+        </div>
+    </div>
+</body>
+</html>

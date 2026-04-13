@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Secure Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="center-content">
+    <div class="glass-container text-center">
+        <h2>Administrator Access</h2>
+        <p>Please enter the security PIN to access the dashboard and analytics.</p>
+        
+        {% if error %}
+            <div class="alert alert-danger" style="margin-bottom: 20px;">❌ {{ error }}</div>
+        {% endif %}
+
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <input type="password" name="pin" placeholder="Enter Admin PIN" required class="glass-input" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+            </div>
+            <p style="font-size: 0.8rem; color: #aaa;">Default Demo PIN: 1234</p>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Authenticate</button>
+            <a href="/scan" class="btn btn-secondary" style="width: 100%; box-sizing: border-box;">Go To Public Scanner</a>
+        </form>
+    </div>
+</body>
+</html>

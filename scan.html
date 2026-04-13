@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Scanner - Public Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <!-- Include html5-qrcode for scanning -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
+    
+    <!-- SweetAlert2 for beautiful popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="center-content">
+    <div class="glass-container text-center" style="max-width: 600px;">
+        <h2>Bio-Scan Terminal</h2>
+        <p>Present your QR code to authenticate attendance securely.</p>
+
+        <div id="reader-container" style="margin: 1rem auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--glass-border); background: #000; min-height: 350px; position: relative;">
+            <div id="reader" style="width: 100%;"></div>
+            <div id="loadingMsg" style="display:none; position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.8); z-index: 10; align-items: center; justify-content: center; flex-direction: column;">
+                <!-- Simple CSS Spinner -->
+                <div style="width: 50px; height: 50px; border: 5px solid #3498db; border-top-color: transparent; border-radius: 50%; opacity:0.8;" class="spin"></div>
+                <h3 style="color: #3498db; margin-top: 20px;">Analyzing Geometry...</h3>
+            </div>
+        </div>
+
+        <div id="errorBox" class="alert alert-danger" style="display: none; margin: 1rem auto;"></div>
+
+        <div style="display: flex; gap:10px; margin-top:20px; text-align:center; justify-content:center;">
+            <a href="/" class="btn btn-secondary">Admin Login Gateway</a>
+        </div>
+    </div>
+
+    <!-- Hidden canvas to extract the frame -->
+    <canvas id="faceCanvas" style="display:none;"></canvas>
+
+    <style>
+        @keyframes spinner { to {transform: rotate(360deg);} }
+        .spin { animation: spinner 1s linear infinite; }
+        
+        /* Scanner UI Adjustments */
+        #reader { background: white; color: black; }
+        #reader button { padding: 5px 10px; margin: 5px; cursor: pointer; }
+        #reader a { color: #3498db; }
+    </style>
+
+    <script>
+        const canvas = document.getElementById('faceCanvas');
+        const errorBox = document.getElementById('errorBox');
+        
+        function showError(msg) {
+            errorBox.style.display = 'block';
+            errorBox.innerText = msg;
+        }
+
+        let isScanning = false;
+
+        const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+            if (isScanning) return;
+            isScanning = true;
+
+            const video = document.querySelector('#reader video');
+            if (!video) {
+                isScanning = false;
+                return;
+            }
+
+            // Pause the scanner to prevent multiple scans
+            html5QrcodeScanner.pause(true);
+            document.getElementById('loadingMsg').style.display = 'flex';
+            
+            setTimeout(() => {
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                canvas.toBlob(blob => {
+                    let formData = new FormData();
+                    formData.append("roll", decodedText);
+                    formData.append("image", new File([blob], "capture.jpg", { type: "image/jpeg" }));
+                    
+                    fetch('/verify', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('loadingMsg').style.display = 'none';
+                        
+                        // SWEET ALERT 2 POPUP
+                        if(data.status === 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Verified!',
+                                text: data.msg,
+                                background: '#1e272e',
+                                color: '#fff',
+                                confirmButtonColor: '#2ecc71',
+                                iconColor: '#2ecc71'
+                            }).then(() => {
+                                html5QrcodeScanner.resume();
+                                isScanning = false;
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Access Denied',
+                                text: data.msg,
+                                background: '#1e272e',
+                                color: '#fff',
+                                confirmButtonColor: '#e74c3c'
+                            }).then(() => {
+                                html5QrcodeScanner.resume();
+                                isScanning = false;
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        document.getElementById('loadingMsg').style.display = 'none';
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Network Error',
+                            text: 'Unable to communicate with verification core.',
+                            background: '#1e272e',
+                            color: '#fff',
+                            confirmButtonColor: '#e74c3c'
+                        }).then(() => {
+                            html5QrcodeScanner.resume();
+                            isScanning = false;
+                        });
+                    });
+                }, 'image/jpeg');
+            }, 800); // 800ms to look at camera
+        };
+
+        const onScanFailure = (error) => {
+            // handle scan failure, usually better to ignore and keep scanning
+        };
+
+        const html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader",
+            { 
+                fps: 10, 
+                qrbox: { width: 300, height: 300 },
+                rememberLastUsedCamera: true
+            },
+            /* verbose= */ false
+        );
+        html5QrcodeScanner.render(qrCodeSuccessCallback, onScanFailure);
+    </script>
+</body>
+</html>
